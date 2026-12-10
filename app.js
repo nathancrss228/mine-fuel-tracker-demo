@@ -36,51 +36,6 @@ function saveShift(s){
     tx.onerror=()=>reject(tx.error);
   });
 }
-
-async function syncShifts(){
-  if(!navigator.onLine || !supabaseClient || !currentOperator)return;
-
-  const tx=db.transaction(SHIFT_STORE,'readonly');
-  const req=tx.objectStore(SHIFT_STORE).getAll();
-
-  const shifts=await new Promise((resolve,reject)=>{
-    req.onsuccess=()=>resolve(req.result);
-    req.onerror=()=>reject(req.error);
-  });
-
-  for(const s of shifts){
-    if(s.syncStatus==='synced')continue;
-
-    const operatorId=OPERATOR_IDS[s.operator];
-    const truckId=TRUCK_IDS[s.truck];
-
-    if(!operatorId || !truckId){
-      console.error('Missing operator or truck ID for shift:',s);
-      continue;
-    }
-
-    const {error}=await supabaseClient
-      .from('shifts')
-      .upsert({
-        id:s.id,
-        operator_id:operatorId,
-        truck_id:truckId,
-        shift_type:s.shiftType,
-        started_at:new Date(s.startedAt).toISOString(),
-        ended_at:s.endedAt
-          ?new Date(s.endedAt).toISOString()
-          :null
-      });
-
-    if(error){
-      console.error('Shift sync failed:',error);
-      continue;
-    }
-
-    s.syncStatus='synced';
-    await saveShift(s);
-  }
-}
 function fillSettings(){const s=settings();$('operator').innerHTML=s.operators.map(x=>`<option>${esc(x)}</option>`).join('');$('truck').innerHTML=s.trucks.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');$('truck').value=s.trucks.includes('ST009')?'ST009':s.trucks[0];$('operatorsText').value=s.operators.join('\n');$('trucksText').value=s.trucks.join('\n')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(t){return new Date(t).toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'})}
