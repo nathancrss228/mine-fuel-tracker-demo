@@ -59,8 +59,9 @@ async function start(){
   };
 
   await saveShift(shift);
+await syncShifts();
 
-  $('setup').classList.add('hidden');
+$('setup').classList.add('hidden');
   $('work').classList.remove('hidden');
   $('shiftSummary').textContent=`${operator} · ${truck} · ${shiftType}`;
   $('shiftStarted').textContent=`Started ${fmt(shift.startedAt)}`;
