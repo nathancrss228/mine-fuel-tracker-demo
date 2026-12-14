@@ -125,10 +125,11 @@ function exportCSV(){
 async function endShift(){
   if(!confirm('End this shift? Fuel entries already saved will remain on this device.'))return;
 
-  shift.endedAt=Date.now();
-  await saveShift(shift);
+shift.endedAt=Date.now();
+await saveShift(shift);
+await syncShifts();
 
-  shift=null;
+shift=null;
   $('work').classList.add('hidden');
   $('setup').classList.remove('hidden');
   stopScanner();
