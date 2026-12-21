@@ -321,9 +321,9 @@ async function checkLogin() {
     return;
   }
 
-  if (data.session) {
-    await loadOperator(data.session.user);
-  }
+if (data.session && !passwordRecoveryMode) {
+  await loadOperator(data.session.user);
+}
 }
 
 $('forgotPasswordBtn').onclick = () => {
