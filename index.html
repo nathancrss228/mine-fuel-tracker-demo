@@ -43,6 +43,29 @@
     </div>
   </div>
 
+<div id="newPasswordForm" class="hidden">
+  <h2>Set a new password</h2>
+
+  <label>New password
+    <input id="newPassword" type="password"
+      autocomplete="new-password"
+      placeholder="Enter new password">
+  </label>
+
+  <label>Confirm new password
+    <input id="confirmPassword" type="password"
+      autocomplete="new-password"
+      placeholder="Enter password again">
+  </label>
+
+  <button id="saveNewPasswordBtn" class="primary">
+    Save new password
+  </button>
+
+  <div id="newPasswordMessage" class="message"
+    aria-live="polite"></div>
+</div>
+
 </section>
 
 <section id="setup" class="panel hidden"><div class="eyebrow">SHIFT SETUP</div><h1>Start your shift</h1><p class="muted">Choose the operator, service truck and shift. The date and start time are recorded automatically.</p>
