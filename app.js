@@ -270,6 +270,30 @@ async function checkLogin() {
   }
 }
 
+$('forgotPasswordBtn').onclick = () => {
+  $('passwordReset').classList.toggle('hidden');
+  $('resetEmail').value = $('loginEmail').value.trim();
+};
+
+$('sendResetBtn').onclick = async () => {
+  const email = $('resetEmail').value.trim();
+
+  if (!email) {
+    $('resetMessage').textContent = 'Please enter your email address.';
+    return;
+  }
+
+  $('resetMessage').textContent = 'Sending reset email...';
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: 'https://nathancrss228.github.io/mine-fuel-tracker-demo/'
+  });
+
+  $('resetMessage').textContent = error
+    ? 'Could not send reset email: ' + error.message
+    : 'Reset email sent. Check your inbox and spam folder.';
+};
+
 $('loginBtn').onclick = login;
 
 $('logoutBtn').onclick = async () => {
