@@ -17,6 +17,32 @@
 
   <button id="loginBtn" class="primary">Log in</button>
   <div id="loginMessage" class="message" aria-live="polite"></div>
+
+  <div class="forgot-password">
+    <button id="forgotPasswordBtn" class="textbtn">
+      Forgot password?
+    </button>
+
+    <div id="passwordReset" class="hidden">
+      <p class="muted">
+        Enter your account email and we'll send you a password reset link.
+      </p>
+
+      <label>Email
+        <input id="resetEmail" type="email"
+          autocomplete="email"
+          placeholder="Enter your email">
+      </label>
+
+      <button id="sendResetBtn" class="primary">
+        Send reset email
+      </button>
+
+      <div id="resetMessage" class="message"
+        aria-live="polite"></div>
+    </div>
+  </div>
+
 </section>
 
 <section id="setup" class="panel hidden"><div class="eyebrow">SHIFT SETUP</div><h1>Start your shift</h1><p class="muted">Choose the operator, service truck and shift. The date and start time are recorded automatically.</p>
