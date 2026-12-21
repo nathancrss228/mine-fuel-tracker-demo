@@ -252,6 +252,62 @@ async function login() {
   await loadOperator(data.user);
 }
 
+let passwordRecoveryMode = false;
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    passwordRecoveryMode = true;
+
+    $('login').classList.remove('hidden');
+    $('passwordReset').classList.add('hidden');
+    $('newPasswordForm').classList.remove('hidden');
+
+    $('loginMessage').textContent =
+      'Enter and confirm your new password below.';
+  }
+});
+
+$('saveNewPasswordBtn').onclick = async () => {
+  const password = $('newPassword').value;
+  const confirmation = $('confirmPassword').value;
+
+  if (password.length < 8) {
+    $('newPasswordMessage').textContent =
+      'Please use at least 8 characters.';
+    return;
+  }
+
+  if (password !== confirmation) {
+    $('newPasswordMessage').textContent =
+      'The passwords do not match.';
+    return;
+  }
+
+  $('newPasswordMessage').textContent = 'Saving new password...';
+
+  const { error } = await supabaseClient.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    $('newPasswordMessage').textContent =
+      'Password update failed: ' + error.message;
+    return;
+  }
+
+  $('newPasswordMessage').textContent =
+    'Password updated successfully. You can now log in with your new password.';
+
+  passwordRecoveryMode = false;
+  await supabaseClient.auth.signOut();
+
+  $('newPassword').value = '';
+  $('confirmPassword').value = '';
+  $('newPasswordForm').classList.add('hidden');
+  $('loginMessage').textContent =
+    'Password changed. Please log in using your new password.';
+};
+
 async function checkLogin() {
   if (!supabaseClient) {
     $('loginMessage').textContent = 'Supabase library could not load.';
