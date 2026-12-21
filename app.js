@@ -253,8 +253,8 @@ async function login() {
 }
 
 let passwordRecoveryMode = false;
-
-supabaseClient.auth.onAuthStateChange((event, session) => {
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') {
     passwordRecoveryMode = true;
 
@@ -266,6 +266,7 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
       'Enter and confirm your new password below.';
   }
 });
+}  
 
 $('saveNewPasswordBtn').onclick = async () => {
   const password = $('newPassword').value;
