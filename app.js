@@ -252,7 +252,7 @@ async function login() {
   await loadOperator(data.user);
 }
 
-let passwordRecoveryMode = false;
+let passwordRecoveryMode = window.location.hash.includes('type=recovery');
 if (supabaseClient) {
   supabaseClient.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') {
