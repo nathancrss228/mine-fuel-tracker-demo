@@ -170,6 +170,8 @@ async function endShift(){
   if(!confirm('End this shift? Fuel entries already saved will remain on this device.'))return;
 
 shift.endedAt=Date.now();
+shift.syncStatus='local-only';
+  
 await saveShift(shift);
 await syncShifts();
 
