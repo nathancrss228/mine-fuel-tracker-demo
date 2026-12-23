@@ -80,6 +80,52 @@ async function syncShifts(){
     await saveShift(s);
   }
 }
+async function syncFuel(){
+  if(!navigator.onLine || !supabaseClient || !currentOperator)return;
+
+  const es=await allEntries();
+
+  for(const e of es){
+    if(e.syncStatus==='synced')continue;
+    if(e.operator!==currentOperator.name)continue;
+
+    const machineId=MACHINE_IDS[e.qrId];
+    const truckId=TRUCK_IDS[e.truck];
+
+    if(!machineId || !truckId){
+      console.error('Missing machine or truck ID:',e);
+      continue;
+    }
+
+    const {error}=await supabaseClient
+      .from('fuel_transactions')
+      .upsert({
+        id:e.id,
+        machine_id:machineId,
+        operator_id:currentOperator.id,
+        truck_id:truckId,
+        shift_id:e.shiftId,
+        litres:e.litres,
+        recorded_at:new Date(e.timestamp).toISOString(),
+        synced_at:new Date().toISOString()
+      });
+
+    if(error){
+      console.error('Fuel sync failed:',error);
+      continue;
+    }
+
+    e.syncStatus='synced';
+
+    const tx=db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put(e);
+
+    await new Promise((resolve,reject)=>{
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error);
+    });
+  }
+}
 function fillSettings(){const s=settings();$('operator').innerHTML=s.operators.map(x=>`<option>${esc(x)}</option>`).join('');$('truck').innerHTML=s.trucks.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');$('truck').value=s.trucks.includes('ST009')?'ST009':s.trucks[0];$('operatorsText').value=s.operators.join('\n');$('trucksText').value=s.trucks.join('\n')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(t){return new Date(t).toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'})}
@@ -227,6 +273,16 @@ const OPERATOR_IDS = {
   'Operator 3': '80a36aa5-8e59-47eb-89f6-eb21d3109119',
   'Operator 4': 'cc9e50fc-0ccd-46fc-80c0-e4a136013fa2'
 };
+const MACHINE_IDS = {
+  'DEMO-007': '35a1def0-71d4-436f-9270-3cd1cd8f5656',
+  'DEMO-008': '4266106b-b75f-4e03-8984-d7be9093d34a',
+  'DEMO-002': '42f5f580-dc04-462c-b49c-45e45df86c6a',
+  'DEMO-001': '70caa2f0-64f2-4362-8f47-248eb4642856',
+  'DEMO-003': '74480a2a-0de6-46e1-8d2b-c3e47f7f049f',
+  'DEMO-004': 'd3de276a-78b7-4340-b51f-7885295ca1c6',
+  'DEMO-006': 'f2b5cc31-6a5f-4689-b068-f40866fc40e1',
+  'DEMO-005': 'f3e7c9a9-219d-4655-a40e-60c1d3a08c43'
+};
 const supabaseClient = window.supabase
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
   : null;
@@ -261,8 +317,9 @@ async function loadOperator(user) {
   }
 
   currentUser = user;
-  currentOperator = data;
-  await syncShifts();
+currentOperator = data;
+await syncShifts();
+await syncFuel();
 
   $('adminOpen').classList.toggle('hidden', data.role !== 'admin');
  $('logoutBtn').classList.remove('hidden');
