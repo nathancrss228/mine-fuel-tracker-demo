@@ -159,7 +159,38 @@ $('setup').classList.add('hidden');
   refresh();
 }
 
-async function saveFuel(){const m=machines.find(x=>x.qrId===$('assetSelect').value),litres=Number($('litres').value);if(!m)return alert('Select or scan a machine.');if(!Number.isFinite(litres)||litres<=0)return alert('Enter a valid litres amount.');const e={id:crypto.randomUUID(),shiftId:shift.id,qrId:m.qrId,assetNumber:m.assetNumber,description:m.description,litres,timestamp:Date.now(),operator:shift.operator,truck:shift.truck,shiftType:shift.shiftType,syncStatus:'local-only'};await addEntry(e);$('litres').value='';$('assetSelect').value='';showAsset();$('saveMessage').textContent=`Saved ${litres.toLocaleString('en-AU')} L for ${m.assetNumber}. Stored on this device.`;refresh()}
+async function saveFuel(){
+  const m=machines.find(x=>x.qrId===$('assetSelect').value);
+  const litres=Number($('litres').value);
+
+  if(!m)return alert('Select or scan a machine.');
+  if(!Number.isFinite(litres)||litres<=0)return alert('Enter a valid litres amount.');
+
+  const e={
+    id:crypto.randomUUID(),
+    shiftId:shift.id,
+    qrId:m.qrId,
+    assetNumber:m.assetNumber,
+    description:m.description,
+    litres,
+    timestamp:Date.now(),
+    operator:shift.operator,
+    truck:shift.truck,
+    shiftType:shift.shiftType,
+    syncStatus:'local-only'
+  };
+
+  await addEntry(e);
+
+  $('litres').value='';
+  $('assetSelect').value='';
+  showAsset();
+
+  $('saveMessage').textContent=`Saved ${litres.toLocaleString('en-AU')} L for ${m.assetNumber}. Stored on this device.`;
+
+  await refresh();
+  await syncFuel();
+}
 async function refresh(){
   renderReports();
 
