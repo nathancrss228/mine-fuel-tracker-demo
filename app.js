@@ -90,13 +90,13 @@ async function syncFuel(){
     if(e.operator!==currentOperator.name)continue;
 
     const machineId=MACHINE_IDS[e.qrId];
-    const truckId=TRUCK_IDS[e.truck];
-
-    if(!machineId || !truckId){
-      console.error('Missing machine or truck ID:',e);
-      continue;
-    }
-
+    
+if(!machineId || !truckId){
+  $('saveMessage').textContent =
+    'SYNC ERROR: Missing machine or truck ID.';
+  console.error('Missing machine or truck ID:',e);
+  continue;
+}
     const {error}=await supabaseClient
       .from('fuel_transactions')
       .upsert({
@@ -110,10 +110,12 @@ async function syncFuel(){
         synced_at:new Date().toISOString()
       });
 
-    if(error){
-      console.error('Fuel sync failed:',error);
-      continue;
-    }
+if(error){
+  $('saveMessage').textContent =
+    'SYNC ERROR: ' + error.message;
+  console.error('Fuel sync failed:',error);
+  continue;
+}
 
     e.syncStatus='synced';
 
