@@ -90,7 +90,7 @@ async function syncFuel(){
     if(e.operator!==currentOperator.name)continue;
 
     const machineId=MACHINE_IDS[e.qrId];
-    
+    const truckId=TRUCK_IDS[e.truck];
 if(!machineId || !truckId){
   $('saveMessage').textContent =
     'SYNC ERROR: Missing machine or truck ID.';
